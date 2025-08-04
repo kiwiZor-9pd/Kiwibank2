@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KiwiBank - Генератор чеков</title>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #1a3a5f 0%, #2c5f9e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+        .container {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.35);
+            width: 100%;
+            max-width: 950px;
+            overflow: hidden;
+        }
+        header {
+            background: #0d2b4e;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 4px solid #ffcc00;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        .logo-icon {
+            font-size: 32px;
+            color: #ffcc00;
+        }
+        h1 {
+            margin: 0;
+            font-weight: 700;
+            font-size: 28px;
+            letter-spacing: 0.5px;
+        }
+        .content {
+            display: flex;
+            padding: 0;
+        }
+        .form-section {
+            padding: 30px;
+            width: 40%;
+            border-right: 1px solid #e0e7ff;
+            background: #f8fbff;
+        }
+        .preview-section {
+            padding: 30px;
+            width: 60%;
+            background: #f0f5ff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 600px;
+        }
+        .form-group {
+            margin-bottom: 22px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #1e3a8a;
+            font-size: 15px;
+        }
+        input, select {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #c3d4fe;
+            border-radius: 12px;
+            font-size: 16px;
+            background: #ffffff;
+            transition: all 0.3s;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+        input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+            outline: none;
+        }
+        button {
+            background: linear-gradient(to right, #1e40af, #3b82f6);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
+            margin-top: 10px;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(59, 130, 246, 0.4);
+        }
+        .check-template {
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 340px;
+            padding: 28px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #e9ecef;
+        }
+        .check-header {
+            text-align: center;
+            margin-bottom: 28px;
+            padding-bottom: 15px;
+            border-bottom: 2px dashed #e2e8f0;
+        }
+        .check-header h2 {
+            color: #1e293b;
+            font-size: 24px;
+            margin: 12px 0;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+        .amount {
+            font-size: 42px;
+            font-weight: 800;
+            text-align: center;
+            margin: 25px 0;
+            color: #1e3a8a;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .user-info {
+            background: #eff6ff;
+            border-radius: 14px;
+            padding: 18px;
+            margin: 25px 0;
+            border: 1px solid #dbeafe;
+        }
+        .user-info strong {
+            color: #4b5563;
+            font-size: 15px;
+        }
+        #previewName {
+            font-size: 20px;
+            font-weight: 600;
+            margin-top: 8px;
+            color: #1e293b;
+        }
+        .details {
+            margin-top: 28px;
+            border-top: 2px dashed #e2e8f0;
+            padding-top: 22px;
+            font-size: 16px;
+        }
+        .details div {
+            margin-bottom: 10px;
+            display: flex;
+        }
+        .details strong {
+            width: 80px;
+            color: #4b5563;
+        }
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-top: 25px;
+        }
+        .fake-btn {
+            background: #f1f7ff;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            color: #2563eb;
+            font-weight: 600;
+            border: 1px solid #dbeafe;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 16px;
+        }
+        .fake-btn:hover {
+            background: #e0f2fe;
+        }
+        .watermark {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            opacity: 0.03;
+            font-size: 80px;
+            font-weight: 900;
+            transform: rotate(-30deg);
+            color: #1e40af;
+            z-index: 0;
+        }
+        #checkPreview {
+            transition: all 0.4s ease;
+        }
+        .instructions {
+            background: #d1fae5;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 25px;
+            font-size: 14px;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+        .result-image {
+            display: none;
+            max-width: 100%;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            margin-top: 25px;
+            border: 1px solid #e2e8f0;
+        }
+        .btn-download {
+            background: linear-gradient(to right, #0d9488, #10b981);
+            display: none;
+            margin-top: 20px;
+        }
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(16, 185, 129, 0.4);
+        }
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            .form-section, .preview-section {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #e0e7ff;
+            }
+            .check-template {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">🥝</div>
+                <h1>KiwiBank - Генератор чеков</h1>
+            </div>
+        </header>
+        
+        <div class="content">
+            <div class="form-section">
+                <h2 style="color: #1e3a8a; margin-top: 0;">Данные для чека</h2>
+                <p style="color: #4b5563; margin-bottom: 25px;">Заполните все поля для создания чека перевода</p>
+                
+                <div class="form-group">
+                    <label for="fullName">ФИО получателя</label>
+                    <input type="text" id="fullName" placeholder="Иванов Иван Иванович" value="Ахмутов Владислав И.">
+                </div>
+                
+                <div class="form-group">
+                    <label for="amount">Сумма перевода (₽)</label>
+                    <input type="number" id="amount" placeholder="1000" value="1000">
+                </div>
+                
+                <div class="form-group">
+                    <label for="date">Дата перевода</label>
+                    <input type="date" id="date">
+                </div>
+                
+                <div class="form-group">
+                    <label for="time">Время перевода</label>
+                    <input type="time" id="time" value="15:30">
+                </div>
+                
+                <button onclick="generateCheck()">Сгенерировать чек</button>
+                <button class="btn-download" id="downloadBtn" onclick="downloadImage()">Скачать чек</button>
+                
+                <div class="instructions">
+                    <p>ℹ️ После генерации нажмите "Скачать чек" для сохранения изображения</p>
+                </div>
+            </div>
+            
+            <div class="preview-section">
+                <h2 style="color: #1e3a8a;">Результат</h2>
+                <div class="check-template" id="checkPreview">
+                    <div class="watermark">KiwiBank</div>
+                    <div class="check-header">
+                        <h2>Перевод выполнен</h2>
+                    </div>
+                    <div class="amount">1000 ₽</div>
+                    <div class="user-info">
+                        <strong>Получатель:</strong>
+                        <div id="previewName">Ахмутов Владислав И.</div>
+                    </div>
+                    <div class="details">
+                        <div><strong>Дата:</strong> <span id="previewDate">04.08.2025</span></div>
+                        <div><strong>Время:</strong> <span id="previewTime">15:30</span></div>
+                    </div>
+                    <div class="btn-group">
+                        <div class="fake-btn">Сохранить и отправить чек</div>
+                        <div class="fake-btn">Перейти в диалог</div>
+                        <div class="fake-btn">Подробности операции</div>
+                    </div>
+                </div>
+                
+                <img id="resultImage" class="result-image" alt="Сгенерированный чек">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Установка текущей даты и времени
+        const now = new Date();
+        document.getElementById('date').valueAsDate = now;
+        document.getElementById('time').value = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+        
+        // Функция форматирования даты
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const day = date.getDate().toString().padStart(2, '0');
+            const month = (date.getMonth() + 1).toString().padStart(2, '0');
+            const year = date.getFullYear();
+            return `${day}.${month}.${year}`;
+        }
+        
+        // Генерация чека
+        function generateCheck() {
+            const fullName = document.getElementById('fullName').value || 'Ахмутов Владислав И.';
+            const amount = document.getElementById('amount').value || '1000';
+            const date = document.getElementById('date').value;
+            const time = document.getElementById('time').value;
+            
+            document.getElementById('previewName').textContent = fullName;
+            document.querySelector('.amount').textContent = `${amount} ₽`;
+            document.getElementById('previewDate').textContent = formatDate(date);
+            document.getElementById('previewTime').textContent = time;
+            
+            // Анимация чека
+            const check = document.getElementById('checkPreview');
+            check.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                check.style.transform = 'scale(1)';
+                
+                // Создаем изображение чека
+                html2canvas(check, {
+                    scale: 2,
+                    backgroundColor: null
+                }).then(canvas => {
+                    const imgData = canvas.toDataURL('image/png');
+                    const img = document.getElementById('resultImage');
+                    img.src = imgData;
+                    img.style.display = 'block';
+                    document.getElementById('downloadBtn').style.display = 'block';
+                });
+            }, 300);
+        }
+        
+        // Скачивание изображения
+        function downloadImage() {
+            const link = document.createElement('a');
+            link.download = 'kiwibank-chek.png';
+            link.href = document.getElementById('resultImage').src;
+            link.click();
+        }
+        
+        // Инициализация
+        window.onload = generateCheck;
+    </script>
+</body>
+</html>
